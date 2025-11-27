@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Form</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    />
+  </head>
+  <body>
+    <div class="container mt-5 d-flex justify-content-between">
+      <h1>User Form</h1>
+      <button class="btn btn-primary bi-list" onclick="handleview()">
+        <sup id="Count">0</sup>
+      </button>
+    </div>
+    <div class="container" id="userform">
+      <form onsubmit="handlesubmit(event)">
+        <div class="mb-2">
+          <label for="Uname" class="form-label">Name</label>
+          <input
+            type="text"
+            class="form-control"
+            id="Uname"
+            name="Uname"
+            placeholder="Enter your Name"
+            onchange="handlechange(event)"
+          />
+        </div>
+        <div class="mb-2">
+          <label for="Uage" class="form-label">Age</label>
+          <input
+            type="number"
+            class="form-control"
+            id="Uage"
+            name="Uage"
+            placeholder="Enter your Age"
+            onchange="handlechange(event)"
+          />
+        </div>
+        <div class="mb-2">
+          <label for="Uplace" class="form-label">Place</label>
+          <input
+            type="text"
+            class="form-control"
+            id="Uplace"
+            name="Uplace"
+            placeholder="Enter your Place"
+            onchange="handlechange(event)"
+          />
+        </div>
+        <div class="mb-2 mt-4">
+          <button class="btn btn-primary">Submit</button>
+        </div>
+      </form>
+    </div>
+    <div id="error" class="d-none">
+      <h3>No User Found....</h3>
+    </div>
+    <div class="container">
+      <table id="table" class="d-none">
+        <thead>
+          <tr>
+            <th colspan="5" class="text-center table-light">View User Table</th>
+          </tr>
+          <tr class="text-center">
+            <th>#</th>
+            <th>UserName</th>
+            <th>UserAge</th>
+            <th>UserPlace</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tablebody" class="text-center"></tbody>
+      </table>
+    </div>
+    <div class="container d-none" id="update">
+      <h2>Update User Details</h2>
+      <form class="d-flex gap-2" onsubmit="handleEdit(event)">
+        <input
+          type="text"
+          class="form-control"
+          id="Updatename"
+          name="Uname"
+          placeholder="Enter your Name"
+          onchange="handlechange(event)"
+        />
+        <input
+          type="number"
+          class="form-control"
+          id="Updateage"
+          name="Uage"
+          placeholder="Enter your Age"
+          onchange="handlechange(event)"
+        />
+        <input
+          type="text"
+          class="form-control"
+          id="Updateplace"
+          name="Uplace"
+          placeholder="Enter your Place"
+          onchange="handlechange(event)"
+        />
+        <button class="btn btn-success">Update</button>
+      </form>
+    </div>
+    <script>
+      let User = {
+        Uname: "",
+        Uage: "",
+        Uplace: "",
+      };
+      // let users=JSON.parse(localStorage.getItem("users"))?.length>0?JSON.parse(localStorage.getItem("users")):[];
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+      const Count = document.getElementById("Count");
+      Count.innerHTML = users.length;
+      const table = document.getElementById("table");
+      const tablebody = document.getElementById("tablebody");
+      const error = document.getElementById("error");
+      const update = document.getElementById("update");
+      const userform = document.getElementById("userform");
+      const Updatename = document.getElementById("Updatename");
+      const Updateage = document.getElementById("Updateage");
+      const Updateplace = document.getElementById("Updateplace");
+      let userIndex = null;
+      function handlechange(event) {
+        if (event.target.name == "Uage") {
+          User = { ...User, [event.target.name]: Number(event.target.value) };
+        } else {
+          User = { ...User, [event.target.name]: event.target.value };
+        }
+      }
+      function handlesubmit(event) {
+        event.preventDefault();
+        if (User.Uname == "" || User.Uage == "" || User.Uplace == "") {
+          return;
+        } else {
+          users.push(User);
+          event.target[0].value = "";
+          event.target[1].value = "";
+          event.target[2].value = "";
+          console.table(users);
+          User = {
+            Uname: "",
+            Uage: "",
+            Uplace: "",
+          };
+          localStorage.setItem("users", JSON.stringify(users));
+          Count.innerHTML = JSON.parse(localStorage.getItem("users")).length;
+          console.log(JSON.parse(localStorage.getItem("users")));
+          tablebody.innerText = "";
+          tablecreation();
+        }
+      }
+
+      function handleview() {
+        if (users?.length == 0) {
+          error.setAttribute("class", "d-block mt-3");
+          setTimeout(() => {
+            error.setAttribute("class", "d-none");
+          }, 3000);
+        } else if (table.className == "d-none") {
+          table.setAttribute("class", "table table-bordered mt-5");
+          update.setAttribute("class", "d-none");
+        } else {
+          table.setAttribute("class", "d-none");
+        }
+      }
+      function handleEdit(event) {
+        event.preventDefault();
+        User = {
+          Uname: event.target[0].value,
+          Uage: event.target[1].value,
+          Uplace: event.target[2].value,
+        };
+        users[userIndex] = User;
+        localStorage.setItem("users", JSON.stringify(users));
+        tablecreation();
+        table.setAttribute("class", "table table-bordered mt-5");
+        update.setAttribute("class", "d-none");
+        User = {
+          Uname: "",
+          Uage: "",
+          Uplace: "",
+        };
+      }
+      // const data=JSON.parse(localStorage.getItem("users"))
+      function tablecreation() {
+        tablebody.innerHTML = "";
+        users.forEach((item, index) => {
+          const tablerow = document.createElement("tr");
+          const sl = document.createElement("td");
+          sl.innerText = index + 1;
+          const Uname = document.createElement("td");
+          Uname.innerText = item.Uname;
+          const Uage = document.createElement("td");
+          Uage.innerText = item.Uage;
+          const Uplace = document.createElement("td");
+          Uplace.innerText = item.Uplace;
+          const action = document.createElement("td");
+          const editBtn = document.createElement("button");
+          editBtn.setAttribute("class", "btn btn-primary bi bi-pencil mx-2");
+          editBtn.addEventListener("click", function () {
+            table.setAttribute("class", "d-none");
+            update.setAttribute("class", "container my-5");
+            // userIndex=users.findIndex((item,i)=>i==index)
+            userIndex = index;
+            let updateuser = users.find((item, i1) => i1 == index);
+            Updatename.value = updateuser.Uname;
+            Updateage.value = updateuser.Uage;
+            Updateplace.value = updateuser.Uplace;
+          });
+          const deleteBtn = document.createElement("button");
+          deleteBtn.setAttribute("class", "btn btn-danger bi bi-trash");
+          tablerow.appendChild(sl);
+          tablerow.appendChild(Uname);
+          tablerow.appendChild(Uage);
+          tablerow.appendChild(Uplace);
+          action.appendChild(editBtn);
+          action.appendChild(deleteBtn);
+          tablerow.appendChild(action);
+          tablebody.appendChild(tablerow);
+          deleteBtn.addEventListener("click", function () {
+            users = users.filter((item, i) => i !== index);
+            localStorage.setItem("users", JSON.stringify(users));
+            tablecreation();
+            Count.innerText = users.length;
+            if (users?.length == 0) {
+              table.setAttribute("class", "d-none");
+              error.setAttribute("class", "d-block mt-3");
+              setTimeout(() => {
+                error.setAttribute("class", "d-none");
+              }, 3000);
+            }
+          });
+        });
+      }
+
+      tablecreation();
+    </script>
+  </body>
+</html>
